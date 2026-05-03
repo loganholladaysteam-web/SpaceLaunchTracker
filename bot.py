@@ -53,7 +53,7 @@ def format_tweet(launch, label):
     lines.append(f"More info: {url}")
 
     tweet = "\n".join(lines)
-    return tweet[:280]  # Twitter character limit
+    return tweet[:280]
 
 # --- Main logic ---
 def run():
@@ -63,17 +63,15 @@ def run():
 
     for launch in launches:
         launch_id = launch.get("id")
-        net = launch.get("net")  # NET = No Earlier Than (launch time)
+        net = launch.get("net")
 
         if not net or not launch_id:
             continue
 
         launch_time = datetime.fromisoformat(net.replace("Z", "+00:00"))
-        diff = launch_time - now
-        hours = diff.total_seconds() / 3600
 
-        # Define alert windows
         alerts = [
+            (48, "T-48 Hours"),
             (24, "T-24 Hours"),
             (1, "T-1 Hour"),
             (10/60, "T-10 Minutes"),
@@ -81,7 +79,6 @@ def run():
 
         for window_hours, label in alerts:
             key = f"{launch_id}_{label}"
-            # Alert if we're within a 1-hour window of the alert time
             target = launch_time - timedelta(hours=window_hours)
             time_to_target = abs((now - target).total_seconds())
 
